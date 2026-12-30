@@ -1,0 +1,55 @@
+# === Biblioteca personal y materiales con copyright ===
+corpus/**/*.pdf
+corpus/**/*.PDF
+corpus/**/*.epub
+corpus/**/*.docx
+corpus/**/*.doc
+corpus/**/*.txt
+corpus/**/*.djvu
+corpus/_ocr/*
+!corpus/_ocr/.gitkeep
+corpus/_entrada/*
+!corpus/_entrada/.gitkeep
+corpus/_duplicados/*
+!corpus/_duplicados/.gitkeep
+
+# Inventarios y cachés locales del corpus personal
+config/corpus_manifest.json
+corpus_legibilidad.json
+corpus_legibilidad.txt
+tools/rvr1960/_f1_rvr_texto.json
+tools/rvr1960/_f1_rvr_indice.json
+
+# === Runs, entregables y archivos temporales ===
+runs/*
+!runs/.gitkeep
+output/*
+!output/.gitkeep
+scratch/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# === Runtime / logs / flags locales ===
+.agents/hooks.log
+.allow_master_edit
+
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# === Entorno y sistema operativo ===
+.env
+.env.*
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

@@ -1,0 +1,54 @@
+{
+  "gedeon-context-guard": {
+    "enabled": true,
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "if exist scripts\\guards\\context_budget_guard.py (python scripts\\guards\\context_budget_guard.py --event pre-invocation) else (python ..\\scripts\\guards\\context_budget_guard.py --event pre-invocation)",
+        "timeout": 15
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "read_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if exist scripts\\guards\\context_budget_guard.py (python scripts\\guards\\context_budget_guard.py --event pre-tool-use) else (python ..\\scripts\\guards\\context_budget_guard.py --event pre-tool-use)",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  },
+  "gedeon-seal-and-readonly": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if exist scripts\\guards\\enforce_seal_and_readonly.py (python scripts\\guards\\enforce_seal_and_readonly.py) else (python ..\\scripts\\guards\\enforce_seal_and_readonly.py)",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  },
+  "gedeon-provenance-auditor": {
+    "enabled": true,
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if exist scripts\\guards\\check_provenance_tags.py (python scripts\\guards\\check_provenance_tags.py) else (python ..\\scripts\\guards\\check_provenance_tags.py)",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

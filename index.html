@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEDEON 1.0 · Enjambre de Estudio Teológico</title>
+<meta name="description" content="GEDEON 1.0 — orquestador de un enjambre de 18 agentes para estudio teológico riguroso y trazable. Del pasaje al púlpito: dato comprobable sellado, interpretación siempre citada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Fonts load non-render-blocking: page paints instantly with Palatino/Georgia fallback (works offline), upgrades to Playfair/Inter if online -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600;700&display=swap"></noscript>
+<style>
+/* ============================================================ TOKENS */
+:root{
+  --serif:"Playfair Display","Palatino Linotype",Georgia,"Times New Roman",serif;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"Consolas","SFMono-Regular","Courier New",monospace;
+
+  --bg:#ece8df; --surface:#fbf9f4; --surface-2:#f5f0e5; --surface-3:#efe9db;
+  --ink:#222a3d; --ink-2:#48526c; --muted:#7a8296;
+  --line:#e4dfd1; --line-2:#d8d1bf;
+  --gold:#b1842e; --gold-2:#946c1e; --gold-soft:#e7d8b4;
+  --navy:#222c46; --navy-2:#34406a; --navy-3:#2b3556;
+
+  /* procedencia / fases */
+  --c-dato:#2f6f7e; --c-dato-bg:#edf5f6; --c-dato-ink:#1d4f5b;
+  --c-com:#4a5468;  --c-com-bg:#eef0f4;  --c-com-ink:#38414f;
+  --c-web:#6b4e9e;  --c-web-bg:#f1ecf8;  --c-web-ink:#4d3579;
+  --c-doc:#2c3556;  --c-doc-bg:#e9ebf3;  --c-doc-ink:#232c4a;
+  --c-int:#bd853b;  --c-int-bg:#fbf3e6;  --c-int-ink:#84531a;
+  --c-ver:#2e7d52;  --c-ver-bg:#e9f5ee;  --c-ver-ink:#1f5b3d;
+  --c-seal:#8a3d63; --c-seal-bg:#f8ecf2; --c-seal-ink:#6e2f4d;
+
+  --shadow-sm:0 1px 2px rgba(24,28,45,.06);
+  --shadow-md:0 6px 20px rgba(24,28,45,.09);
+  --shadow-lg:0 18px 46px rgba(20,25,40,.16);
+  --radius:14px; --radius-sm:9px; --radius-lg:20px;
+  --maxw:1180px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+[data-theme="dark"]{
+  --bg:#0e1324; --surface:#161d34; --surface-2:#1d2640; --surface-3:#232d4d;
+  --ink:#eef1f8; --ink-2:#b7c1dc; --muted:#8b96b6;
+  --line:#2a3454; --line-2:#354064;
+  --gold:#d9b25c; --gold-2:#e6c377; --gold-soft:#5a4a24;
+  --navy:#0a0f20; --navy-2:#1b2544; --navy-3:#243057;
+  --c-dato-bg:#12303a; --c-dato-ink:#8ed3df;
+  --c-com-bg:#20263a; --c-com-ink:#b9c3d8;
+  --c-web-bg:#241d3c; --c-web-ink:#c5b1ef;
+  --c-doc-bg:#1a2138; --c-doc-ink:#aeb9e0;
+  --c-int-bg:#332411; --c-int-ink:#e6b667;
+  --c-ver-bg:#123122; --c-ver-ink:#7fd3a3;
+  --c-seal-bg:#331525; --c-seal-ink:#e39ec1;
+  --shadow-md:0 6px 20px rgba(0,0,0,.35);
+  --shadow-lg:0 18px 46px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:76px; -webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--sans); font-size:16px; line-height:1.65;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4{font-family:var(--serif); font-weight:600; line-height:1.15; letter-spacing:-.01em; color:var(--ink)}
+a{color:inherit; text-decoration:none}
+p{margin:0 0 1em}
+img,svg{display:block; max-width:100%}
+.icon{width:1em; height:1em; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex:none}
+:focus-visible{outline:2.5px solid var(--gold); outline-offset:3px; border-radius:4px}
+::selection{background:var(--gold-soft); color:var(--navy)}
+.container{width:100%; max-width:var(--maxw); margin:0 auto; padding:0 clamp(18px,5vw,40px)}
+.eyebrow{display:inline-flex; align-items:center; gap:9px; font-size:12px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color:var(--gold-2)}
+.eyebrow .bar{width:24px; height:2px; background:var(--gold); border-radius:2px}
+[data-theme="dark"] .eyebrow{color:var(--gold)}
+
+/* ============================================================ REVEAL */
+.js .reveal{opacity:0; transform:translateY(22px); transition:opacity .7s var(--ease), transform .7s var(--ease)}
+.js .reveal.is-in{opacity:1; transform:none}
+.js .reveal.d1{transition-delay:.08s}.js .reveal.d2{transition-delay:.16s}
+.js .reveal.d3{transition-delay:.24s}.js .reveal.d4{transition-delay:.32s}
+@media (prefers-reduced-motion:reduce){.js .reveal{opacity:1 !important; transform:none !important; transition:none}}
+
+/* ============================================================ NAV */
+.nav{position:sticky; top:0; z-index:50; background:color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter:saturate(1.4) blur(12px); -webkit-backdrop-filter:saturate(1.4) blur(12px);
+  border-bottom:1px solid transparent; transition:border-color .3s, box-shadow .3s, background .3s}
+.nav.scrolled{border-bottom-color:var(--line); box-shadow:var(--shadow-sm)}
+.nav-in{display:flex; align-items:center; gap:20px; height:64px}
+.brand{display:flex; align-items:center; gap:11px; font-weight:700; letter-spacing:.02em}
+.brand .dot{width:11px; height:11px; border-radius:50%; background:var(--gold);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 24%, transparent); flex:none}
+.brand b{font-family:var(--serif); font-size:19px; font-weight:700}
+.brand small{font-size:10.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); font-weight:600}
+.nav-links{margin-left:auto; display:flex; align-items:center; gap:4px}
+.nav-links a{padding:8px 13px; border-radius:8px; font-size:14px; font-weight:500; color:var(--ink-2);
+  transition:color .2s, background .2s}
+.nav-links a:hover{color:var(--ink); background:var(--surface-2)}
+.nav-links a.active{color:var(--gold-2); background:color-mix(in srgb,var(--gold) 12%, transparent)}
+[data-theme="dark"] .nav-links a.active{color:var(--gold)}
+.theme-btn{width:40px; height:40px; display:grid; place-items:center; border:1px solid var(--line-2);
+  background:var(--surface); color:var(--ink); border-radius:10px; cursor:pointer; font-size:18px;
+  transition:background .2s, transform .2s, border-color .2s}
+.theme-btn:hover{background:var(--surface-2); transform:translateY(-1px); border-color:var(--gold)}
+.nav-toggle{display:none}
+
+/* ============================================================ HERO */
+.hero{position:relative; color:#f3efe4; overflow:hidden;
+  background:radial-gradient(120% 130% at 82% -10%, #3c4a78 0%, #2d3a5e 42%, #222c46 78%)}
+.hero::after{content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(60% 50% at 15% 110%, rgba(177,132,46,.22), transparent 70%)}
+.hero-grid{position:absolute; inset:0; opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+  background-size:52px 52px; -webkit-mask-image:radial-gradient(80% 70% at 60% 20%,#000,transparent 80%);
+  mask-image:radial-gradient(80% 70% at 60% 20%,#000,transparent 80%)}
+.hero-in{position:relative; z-index:1; padding:clamp(60px,10vw,110px) 0 clamp(40px,6vw,62px)}
+.hero .eyebrow{color:#d8c79a}
+.hero .eyebrow .bar{background:var(--gold)}
+.hero h1{font-size:clamp(34px,6.2vw,66px); margin:20px 0 0; max-width:16ch; color:#fdfaf2; line-height:1.05}
+.hero h1 .accent{color:#e7c579; font-style:italic; font-weight:500}
+.hero .sub{margin:22px 0 0; max-width:60ch; font-size:clamp(16px,2vw,19px); line-height:1.6; color:#c7cfe4}
+.hero .sub b{color:#efe3c6; font-weight:600}
+.cta-row{display:flex; flex-wrap:wrap; gap:14px; margin-top:34px}
+.btn{display:inline-flex; align-items:center; gap:10px; padding:14px 24px; border-radius:11px;
+  font-weight:600; font-size:15px; cursor:pointer; border:1.5px solid transparent; transition:transform .2s var(--ease), box-shadow .2s, background .2s, border-color .2s}
+.btn .icon{width:18px;height:18px}
+.btn-gold{background:linear-gradient(180deg,#caa04a,#b1842e); color:#241b06; box-shadow:0 10px 26px rgba(177,132,46,.4)}
+.btn-gold:hover{transform:translateY(-2px); box-shadow:0 16px 34px rgba(177,132,46,.5)}
+.btn-ghost{background:rgba(255,255,255,.06); color:#f0ead9; border-color:rgba(233,222,196,.34)}
+.btn-ghost:hover{background:rgba(255,255,255,.13); transform:translateY(-2px); border-color:rgba(233,222,196,.6)}
+
+/* hero flow */
+.hero-flow{display:flex; align-items:center; flex-wrap:wrap; gap:12px 10px; margin-top:44px;
+  padding-top:30px; border-top:1px solid rgba(233,222,196,.18)}
+.chip-set{display:flex; gap:8px; flex-wrap:wrap}
+.hchip{display:inline-flex; align-items:center; gap:7px; padding:8px 14px; border-radius:999px; font-size:13px; font-weight:600;
+  background:rgba(255,255,255,.07); border:1px solid rgba(233,222,196,.22); color:#e9dfc6}
+.hchip .icon{width:14px;height:14px; color:#e7c579}
+.flow-arrow{color:#9aa6c7; display:inline-flex}
+.flow-arrow .icon{width:22px;height:22px}
+.seal-pill{display:inline-flex; align-items:center; gap:8px; padding:8px 15px; border-radius:999px; font-size:13px; font-weight:700;
+  background:linear-gradient(180deg, rgba(202,160,74,.28), rgba(138,61,99,.28)); border:1px solid rgba(231,197,121,.4); color:#f4e6c7}
+.seal-pill .icon{width:15px;height:15px; color:#e7c579}
+
+/* stats */
+.stats{display:grid; grid-template-columns:repeat(5,1fr); gap:1px; margin-top:46px;
+  background:rgba(233,222,196,.16); border:1px solid rgba(233,222,196,.16); border-radius:16px; overflow:hidden}
+.stat{background:rgba(20,26,44,.35); padding:22px 16px; text-align:center}
+.stat .n{font-family:var(--serif); font-size:clamp(28px,4vw,40px); font-weight:700; color:#f2e6c8; line-height:1}
+.stat .l{margin-top:8px; font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:#aab4d0; font-weight:600}
+
+/* ============================================================ SECTION */
+.section{padding:clamp(64px,9vw,108px) 0; position:relative}
+.section-alt{background:var(--surface)}
+.sec-head{max-width:72ch}
+.sec-head h2{font-size:clamp(28px,4.4vw,44px); margin:16px 0 0}
+.sec-head p{margin:16px 0 0; font-size:clamp(16px,2vw,18.5px); color:var(--ink-2); max-width:64ch}
+
+/* ============================================================ TWO-LAYER */
+.layer-grid{display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-top:52px}
+.layer{position:relative; border-radius:var(--radius-lg); padding:34px; border:1px solid var(--line); background:var(--surface-2); overflow:hidden}
+.layer.dato{background:linear-gradient(180deg,var(--c-dato-bg),var(--surface)); border-color:color-mix(in srgb,var(--c-dato) 30%,var(--line))}
+.layer.interp{background:linear-gradient(180deg,var(--c-int-bg),var(--surface)); border-color:color-mix(in srgb,var(--c-int) 30%,var(--line))}
+.layer::before{content:""; position:absolute; left:0; top:0; bottom:0; width:5px}
+.layer.dato::before{background:var(--c-dato)}
+.layer.interp::before{background:var(--c-int)}
+.layer .lyr-ico{width:46px; height:46px; border-radius:12px; display:grid; place-items:center; margin-bottom:18px; box-shadow:var(--shadow-sm)}
+.layer.dato .lyr-ico{background:var(--c-dato); color:#eafcff}
+.layer.interp .lyr-ico{background:var(--c-int); color:#fff7ec}
+.layer .lyr-ico .icon{width:24px;height:24px; stroke-width:1.8}
+.layer h3{font-size:23px; margin:0}
+.layer .kicker{font-size:11.5px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; margin-top:6px}
+.layer.dato .kicker{color:var(--c-dato-ink)}
+.layer.interp .kicker{color:var(--c-int-ink)}
+.layer p{margin-top:14px; color:var(--ink-2); font-size:15px}
+.layer ul{margin:14px 0 0; padding:0; list-style:none; display:grid; gap:9px}
+.layer li{display:flex; gap:10px; align-items:flex-start; font-size:14.5px; color:var(--ink)}
+.layer li .icon{width:17px;height:17px; margin-top:3px; flex:none}
+.layer.dato li .icon{color:var(--c-dato)}
+.layer.interp li .icon{color:var(--c-int)}
+.layer .foot{margin-top:20px; padding-top:16px; border-top:1px dashed var(--line-2); font-size:13px; color:var(--muted)}
+.layer .foot b{color:var(--ink)}
+
+.golden{margin-top:26px; display:flex; gap:18px; align-items:center; flex-wrap:wrap;
+  padding:24px 30px; border-radius:var(--radius); background:var(--navy);
+  background:linear-gradient(120deg,var(--navy),var(--navy-2)); color:#f3efe4; box-shadow:var(--shadow-md)}
+.golden .g-ico{width:44px;height:44px; flex:none; border-radius:11px; display:grid; place-items:center;
+  background:rgba(231,197,121,.16); color:#e7c579}
+.golden .g-ico .icon{width:24px;height:24px}
+.golden .g-txt{flex:1; min-width:260px}
+.golden .g-txt .t{font-size:10.5px; letter-spacing:.22em; text-transform:uppercase; color:#d8c79a; font-weight:700}
+.golden .g-txt p{margin:6px 0 0; font-family:var(--serif); font-size:clamp(17px,2.3vw,22px); font-style:italic; color:#fbf5e6; line-height:1.4}
+
+/* tag legend */
+.legend{margin-top:30px; padding:24px 26px; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface-2)}
+.legend .lg-h{font-size:12px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--muted)}
+.legend .tags{display:flex; flex-wrap:wrap; gap:10px; margin-top:14px}
+.pt{display:inline-flex; align-items:center; gap:7px; font-family:var(--mono); font-size:12px; font-weight:600;
+  padding:5px 11px; border-radius:7px; white-space:nowrap}
+.pt small{font-family:var(--sans); font-weight:500; color:var(--ink-2); font-size:11.5px}
+.pt-dato{background:var(--c-dato-bg); color:var(--c-dato-ink); border:1px solid color-mix(in srgb,var(--c-dato) 34%,transparent)}
+.pt-com{background:var(--c-com-bg); color:var(--c-com-ink); border:1px solid color-mix(in srgb,var(--c-com) 30%,transparent)}
+.pt-web{background:var(--c-web-bg); color:var(--c-web-ink); border:1px solid color-mix(in srgb,var(--c-web) 30%,transparent)}
+.pt-doc{background:var(--c-doc-bg); color:var(--c-doc-ink); border:1px solid color-mix(in srgb,var(--c-doc) 30%,transparent)}
+.pt-int{background:var(--c-int-bg); color:var(--c-int-ink); border:1px solid color-mix(in srgb,var(--c-int) 34%,transparent)}
+.pt-ver{background:var(--c-ver-bg); color:var(--c-ver-ink); border:1px solid color-mix(in srgb,var(--c-ver) 34%,transparent)}
+
+/* ============================================================ FILTERS */
+.filters{display:flex; flex-wrap:wrap; gap:9px; margin-top:38px}
+.filter{display:inline-flex; align-items:center; gap:8px; padding:9px 16px; border-radius:999px; cursor:pointer;
+  font-size:13.5px; font-weight:600; color:var(--ink-2); background:var(--surface-2); border:1px solid var(--line);
+  transition:all .2s var(--ease)}
+.filter:hover{color:var(--ink); border-color:var(--line-2); transform:translateY(-1px)}
+.filter[aria-pressed="true"]{background:var(--navy); color:#f3efe4; border-color:var(--navy)}
+[data-theme="dark"] .filter[aria-pressed="true"]{background:var(--gold); color:#241b06; border-color:var(--gold)}
+.filter .cnt{font-size:11px; opacity:.7; font-weight:700}
+.filter .swatch{width:9px;height:9px;border-radius:50%}
+
+/* ============================================================ SWARM */
+.swarm{display:grid; grid-template-columns:repeat(auto-fill,minmax(232px,1fr)); gap:16px; margin-top:26px}
+.agent{position:relative; padding:20px 20px 18px; border-radius:var(--radius); background:var(--surface);
+  border:1px solid var(--line); box-shadow:var(--shadow-sm); overflow:hidden;
+  transition:transform .25s var(--ease), box-shadow .25s, border-color .25s}
+.agent:hover{transform:translateY(-4px); box-shadow:var(--shadow-md); border-color:var(--line-2)}
+.agent::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--pc,var(--gold))}
+.agent .a-top{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.agent .a-id{font-family:var(--mono); font-size:12.5px; font-weight:700; letter-spacing:.02em; color:var(--pc,var(--gold-2))}
+.agent .a-phase{font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; padding:3px 8px; border-radius:6px;
+  color:#fff; background:var(--pc,var(--gold))}
+.agent h4{font-size:15.5px; margin:12px 0 0; line-height:1.28; font-family:var(--sans); font-weight:600; letter-spacing:0}
+.agent p{margin:8px 0 0; font-size:13px; color:var(--ink-2); line-height:1.5}
+.agent .a-type{margin-top:13px; display:inline-flex; align-items:center; gap:6px; font-size:10.5px; font-weight:700;
+  letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+.agent .a-type .icon{width:13px;height:13px}
+.agent.is-hidden{display:none}
+
+/* ============================================================ PIPELINE */
+.pipe{margin-top:50px; display:grid; grid-template-columns:1fr; gap:0; position:relative}
+.io-band{display:grid; grid-template-columns:1fr auto 1fr; gap:22px; align-items:center; margin-bottom:44px}
+.io-col h4{font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:0 0 14px; font-family:var(--sans); font-weight:700}
+.io-col .items{display:grid; gap:10px}
+.io-item{display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:12px; background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow-sm)}
+.io-item .badge{width:30px;height:30px;border-radius:8px; display:grid; place-items:center; font-weight:700; font-size:14px; color:#fff; flex:none; font-family:var(--serif)}
+.io-item .it-t{font-weight:600; font-size:14.5px}
+.io-item .it-s{font-size:12.5px; color:var(--muted)}
+.io-mid{text-align:center}
+.io-core{width:96px;height:96px;border-radius:50%; margin:0 auto; display:grid; place-items:center; text-align:center;
+  background:linear-gradient(135deg,var(--navy),var(--navy-2)); color:#f3efe4; box-shadow:var(--shadow-lg); position:relative}
+.io-core::after{content:""; position:absolute; inset:-6px; border-radius:50%; border:1.5px dashed color-mix(in srgb,var(--gold) 55%,transparent)}
+.io-core .icon{width:26px;height:26px; color:#e7c579}
+.io-core span{font-size:10px; font-weight:700; letter-spacing:.08em; margin-top:4px; text-transform:uppercase; color:#d8c79a}
+.io-mid .io-note{margin-top:12px; font-size:12px; color:var(--muted)}
+
+.timeline{position:relative; margin-top:10px; padding-left:0}
+.tl-row{display:grid; grid-template-columns:120px 1fr; gap:22px; align-items:stretch; position:relative}
+.tl-rail{position:relative; display:flex; flex-direction:column; align-items:center}
+.tl-node{width:52px;height:52px;border-radius:14px; display:grid; place-items:center; font-family:var(--serif); font-weight:700; font-size:18px;
+  color:#fff; background:var(--pc,var(--gold)); box-shadow:var(--shadow-sm); z-index:1}
+.tl-line{position:absolute; top:52px; bottom:-2px; width:2px; background:var(--line-2)}
+.tl-body{padding:0 0 30px}
+.phase-card{padding:22px 24px; border-radius:var(--radius); background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow-sm)}
+.phase-card .pc-h{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+.phase-card .pc-h h3{font-size:19px; margin:0}
+.phase-card .pc-h .pc-tag{font-family:var(--mono); font-size:11.5px; font-weight:700; color:var(--pc,var(--gold-2))}
+.phase-card p{margin:9px 0 0; font-size:14px; color:var(--ink-2)}
+.phase-card .agents-line{margin-top:13px; display:flex; flex-wrap:wrap; gap:7px}
+.phase-card .agents-line span{font-family:var(--mono); font-size:11.5px; font-weight:600; padding:4px 9px; border-radius:6px;
+  background:var(--surface-3); color:var(--ink-2); border:1px solid var(--line)}
+.gate{margin:0 0 30px; display:flex; align-items:center; gap:14px; padding:14px 20px; border-radius:12px; margin-left:142px;
+  background:var(--surface-2); border:1px solid var(--line-2); position:relative}
+.gate .g-badge{font-family:var(--mono); font-weight:700; font-size:12.5px; padding:5px 11px; border-radius:7px; color:#fff; background:var(--c-com); flex:none}
+.gate .g-desc{font-size:13.5px; color:var(--ink-2)}
+.gate .g-desc b{color:var(--ink)}
+.gate.seal{background:linear-gradient(120deg,var(--c-seal-bg),var(--surface-2)); border-color:color-mix(in srgb,var(--c-seal) 40%,transparent)}
+.gate.seal .g-badge{background:var(--c-seal)}
+.gate .g-ic{margin-left:auto; color:var(--c-seal)}
+.gate .g-ic .icon{width:20px;height:20px}
+
+/* ============================================================ LIBRARY */
+.lib{display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:22px; margin-top:26px}
+.study{display:flex; flex-direction:column; border-radius:var(--radius-lg); background:var(--surface); border:1px solid var(--line);
+  box-shadow:var(--shadow-sm); overflow:hidden; transition:transform .28s var(--ease), box-shadow .28s, border-color .28s}
+.study:hover{transform:translateY(-5px); box-shadow:var(--shadow-lg); border-color:var(--line-2)}
+.study.is-hidden{display:none}
+.study .s-head{padding:22px 24px 18px; position:relative; color:#f3efe4;
+  background:linear-gradient(150deg,var(--navy),var(--navy-2))}
+.study .s-head::after{content:""; position:absolute; inset:0; opacity:.5;
+  background:radial-gradient(70% 90% at 90% 0%, rgba(177,132,46,.28), transparent 70%)}
+.study .s-badges{position:relative; z-index:1; display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+.pbadge{display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700; letter-spacing:.04em; padding:5px 11px; border-radius:999px; color:#fff}
+.pbadge .icon{width:13px;height:13px}
+.pbadge.report{background:var(--gold)}
+.pbadge.class{background:var(--c-dato)}
+.pbadge.sermon{background:var(--c-web)}
+.pbadge.devocional{background:#2e6b5e}
+.pbadge.evaluacion{background:#8a3d63}
+.vbadge{display:inline-flex; align-items:center; font-size:11px; font-weight:600; padding:5px 10px; border-radius:999px;
+  background:rgba(255,255,255,.12); border:1px solid rgba(233,222,196,.3); color:#e9dfc6}
+.study .s-title{position:relative; z-index:1; font-size:21px; margin:0; color:#fdfaf2; line-height:1.2}
+.study .s-ref{position:relative; z-index:1; margin-top:9px; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:#cdb784; font-weight:600}
+.study .s-body{padding:20px 24px 8px; flex:1}
+.study .s-verse{font-family:var(--serif); font-style:italic; font-size:14.5px; color:var(--ink); line-height:1.5;
+  border-left:3px solid var(--gold); padding:2px 0 2px 15px; margin:0 0 15px;
+  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
+.study .s-sum{font-size:13.8px; color:var(--ink-2); line-height:1.6; margin:0;
+  display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden}
+.study .s-foot{display:flex; align-items:center; gap:12px; padding:16px 24px 20px; margin-top:auto; border-top:1px solid var(--line)}
+.status{display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:600; color:var(--ink-2)}
+.status .d{width:8px;height:8px;border-radius:50%; background:var(--c-ver)}
+.status.disp .d{background:var(--gold)}
+.status.md .d{background:var(--muted)}
+.s-actions{margin-left:auto; display:flex; align-items:center; gap:8px}
+.s-open{display:inline-flex; align-items:center; gap:8px; font-weight:600; font-size:13.5px; color:var(--gold-2);
+  padding:8px 14px; border-radius:9px; border:1px solid color-mix(in srgb,var(--gold) 38%,transparent); background:color-mix(in srgb,var(--gold) 8%,transparent);
+  transition:all .2s var(--ease)}
+[data-theme="dark"] .s-open{color:var(--gold)}
+.s-open:hover{background:var(--gold); color:#241b06; border-color:var(--gold); transform:translateX(2px)}
+.s-open .icon{width:15px;height:15px}
+.s-pdf{display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:var(--muted);
+  padding:8px 11px; border-radius:9px; border:1px solid var(--line); transition:all .2s}
+.s-pdf:hover{color:var(--ink); border-color:var(--line-2); background:var(--surface-2)}
+.s-pdf .icon{width:14px;height:14px}
+.lib-empty{display:none; text-align:center; padding:60px 0; color:var(--muted); font-size:15px}
+
+/* ============================================================ FOOTER */
+.footer{background:var(--navy); color:#c7cfe4; padding:64px 0 34px; position:relative; overflow:hidden}
+.footer::before{content:""; position:absolute; inset:0; opacity:.5;
+  background:radial-gradient(50% 60% at 12% -10%, rgba(177,132,46,.2), transparent 70%)}
+.footer-grid{position:relative; z-index:1; display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:40px}
+.footer .brand b{color:#fdfaf2}
+.footer .brand small{color:#8f9ac0}
+.footer p.blurb{margin-top:16px; font-size:14px; line-height:1.65; color:#a9b4d4; max-width:42ch}
+.footer h5{font-family:var(--sans); font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:#8f9ac0; margin:0 0 16px; font-weight:700}
+.footer ul{list-style:none; margin:0; padding:0; display:grid; gap:11px}
+.footer li a{display:inline-flex; align-items:center; gap:9px; font-size:14px; color:#c7cfe4; transition:color .2s}
+.footer li a:hover{color:#e7c579}
+.footer li a .icon{width:15px;height:15px; color:#8f9ac0}
+.footer .tags{display:flex; flex-wrap:wrap; gap:8px}
+.footer-legend{position:relative; z-index:1; margin-top:44px; padding-top:26px; border-top:1px solid rgba(233,222,196,.14);
+  display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap}
+.footer-legend .fl-note{font-size:12.5px; color:#8f9ac0; max-width:56ch; line-height:1.6}
+.footer-legend .fl-note b{color:#e9dfc6}
+.footer .ro{display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:#d8c79a;
+  padding:7px 13px; border-radius:999px; background:rgba(231,197,121,.1); border:1px solid rgba(231,197,121,.24)}
+.footer .ro .icon{width:14px;height:14px}
+
+/* ============================================================ RESPONSIVE */
+@media (max-width:920px){
+  .nav-links{position:fixed; inset:64px 0 auto 0; flex-direction:column; align-items:stretch; gap:2px; padding:12px 18px 20px;
+    background:var(--surface); border-bottom:1px solid var(--line); box-shadow:var(--shadow-lg);
+    transform:translateY(-130%); transition:transform .32s var(--ease); margin:0}
+  .nav-links.open{transform:none}
+  .nav-links a{padding:13px 14px; font-size:15px}
+  .nav-toggle{display:grid; place-items:center; margin-left:auto; width:40px;height:40px; border-radius:10px; cursor:pointer;
+    background:var(--surface); border:1px solid var(--line-2); color:var(--ink)}
+  .theme-btn{margin-left:0}
+  .layer-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .io-band{grid-template-columns:1fr; gap:18px}
+  .io-mid{order:-1}
+  .gate{margin-left:0}
+  .tl-row{grid-template-columns:64px 1fr; gap:14px}
+  .tl-node{width:46px;height:46px; font-size:15px}
+  .footer-grid{grid-template-columns:1fr; gap:32px}
+}
+@media (max-width:520px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stats .stat:last-child{grid-column:1/-1}
+  .hero-flow{gap:10px}
+  .lib{grid-template-columns:1fr}
+}
+@media print{
+  .nav,.theme-btn,.cta-row,.filters{display:none}
+  body{background:#fff}
+  .hero{color:#111}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================ NAV -->
+<header class="nav" id="nav">
+  <div class="container nav-in">
+    <a href="#top" class="brand" aria-label="GEDEON 1.0 — inicio">
+      <span class="dot"></span>
+      <span><b>GEDEON</b> <small>1.0</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Navegación principal">
+      <a href="#modelo">Método</a>
+      <a href="#enjambre">Enjambre</a>
+      <a href="#metodo">Pipeline</a>
+      <a href="#biblioteca">Biblioteca</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" aria-label="Cambiar tema claro/oscuro" title="Tema claro/oscuro">
+      <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z"/></svg>
+    </button>
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
+      <svg class="icon" viewBox="0 0 24 24" style="width:22px;height:22px" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============================================ HERO -->
+<section class="hero">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="container hero-in">
+    <span class="eyebrow"><span class="bar"></span> Enjambre de Estudio Teológico</span>
+    <h1 class="reveal">Del pasaje al púlpito, <span class="accent">sin inventar una sola cita.</span></h1>
+    <p class="sub reveal d1">GEDEON coordina un enjambre de <b>18 agentes</b> para convertir un pasaje, un tema, la transcripción de una clase o un <b>sermón finalizado o en proceso</b> en una <b>clase</b>, un <b>informe exegético</b>, un <b>sermón</b>, un <b>devocional formativo</b> o una <b>evaluación integral de sermón (+ sermón corregido)</b> — con el dato comprobable <b>sellado</b> y cada interpretación trazada a su fuente.</p>
+
+    <div class="cta-row reveal d2">
+      <a href="#biblioteca" class="btn btn-gold">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M20 18v3H6.5A2.5 2.5 0 0 1 4 18.5"/></svg>
+        Explorar la biblioteca
+      </a>
+      <a href="#metodo" class="btn btn-ghost">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+        Ver cómo funciona
+      </a>
+    </div>
+
+    <div class="hero-flow reveal d3">
+      <div class="chip-set">
+        <span class="hchip"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h10l4 4v12"/><path d="M8 8h6M8 12h8M8 16h5"/></svg> Pasaje</span>
+        <span class="hchip">Tema</span>
+        <span class="hchip">Transcripción</span>
+        <span class="hchip">Sermón (en proceso / finalizado)</span>
+      </div>
+      <span class="flow-arrow" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      <span class="seal-pill"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg> Núcleo sellado · HC2</span>
+      <span class="flow-arrow" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      <div class="chip-set">
+        <span class="hchip">Clase</span>
+        <span class="hchip">Informe</span>
+        <span class="hchip">Sermón</span>
+        <span class="hchip">Devocional</span>
+        <span class="hchip">Evaluación de Sermón</span>
+      </div>
+    </div>
+
+    <div class="stats reveal d4" role="list" aria-label="Métricas del sistema">
+      <div class="stat" role="listitem"><div class="n" data-count="18">18</div><div class="l">Agentes</div></div>
+      <div class="stat" role="listitem"><div class="n" data-count="16">16</div><div class="l">Skills</div></div>
+      <div class="stat" role="listitem"><div class="n" data-count="7">7</div><div class="l">Fases</div></div>
+      <div class="stat" role="listitem"><div class="n" data-count="5">5</div><div class="l">Checkpoints</div></div>
+      <div class="stat" role="listitem"><div class="n" data-count="7">7</div><div class="l">Estudios</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================ MODELO DE DOS CAPAS -->
+<section class="section" id="modelo">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><span class="bar"></span> El principio rector</span>
+      <h2>El modelo de dos capas</h2>
+      <p>La corrección raíz que GEDEON hace sobre su antecesor forense: en ciencia el dato está fijo; en teología, <b>la interpretación no es dato</b>. Por eso se separan de forma tajante — y solo una de las dos se sella.</p>
+    </div>
+
+    <div class="layer-grid">
+      <article class="layer dato reveal">
+        <div class="lyr-ico"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <div class="kicker">Régimen ARCHON · cero invención</div>
+        <h3>Dato comprobable</h3>
+        <p>Texto bíblico (original + versiones provistas), morfología/parsing, léxico (Strong/Vine), referencias cruzadas y citas textuales — palabra por palabra — de los comentarios.</p>
+        <ul>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Dato citado y verificable, no opinión.</li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Se <b>SELLA tras HC2</b>: de ahí en adelante, solo lectura.</li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Lo no verificable se marca <span class="pt pt-ver">[VERIFICAR]</span>, jamás se rellena.</li>
+        </ul>
+        <div class="foot">Tags: <b>[TXT] [MOR] [LEX] [XREF] [COM]</b> · El dato no se discute — se cita.</div>
+      </article>
+
+      <article class="layer interp reveal d1">
+        <div class="lyr-ico"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg></div>
+        <div class="kicker">Razonada · trazable · nunca "hecho"</div>
+        <h3>Interpretación</h3>
+        <p>Conclusiones exegéticas, síntesis teológica, neumatología, contraste doctrinal, aplicación pastoral y homilética. Legítima, pero de otro estatus epistémico.</p>
+        <ul>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Cada <span class="pt pt-int">[INT]</span> <b>apunta</b> a un dato comprobable.</li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Declara su movimiento hermenéutico: nombra el paso.</li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Se discute, se revisa, se contrasta — <b>nunca se sella</b> como dato.</li>
+        </ul>
+        <div class="foot">Tags: <b>[INT] [DOC]</b> + fuentes abiertas <b>[WEB] [OFI]</b> · La interpretación se discute — el dato no.</div>
+      </article>
+    </div>
+
+    <div class="golden reveal">
+      <div class="g-ico"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6 4.5 2.3 7.1-6.3-4.6L5.7 21 8 14 2 9.4h7.6z"/></svg></div>
+      <div class="g-txt">
+        <div class="t">Regla de Oro · SOUL.md</div>
+        <p>«Significado antes que significancia; exégesis antes que aplicación. El dato comprobable no se altera tras el sellado: la interpretación se discute, el dato no.»</p>
+      </div>
+    </div>
+
+    <div class="legend reveal">
+      <div class="lg-h">Sistema de tags de procedencia</div>
+      <div class="tags">
+        <span class="pt pt-dato">[TXT] <small>texto</small></span>
+        <span class="pt pt-dato">[MOR] <small>morfología</small></span>
+        <span class="pt pt-dato">[LEX] <small>léxico T1</small></span>
+        <span class="pt pt-dato">[XREF] <small>ref. cruzada</small></span>
+        <span class="pt pt-com">[COM] <small>comentario T2</small></span>
+        <span class="pt pt-web">[WEB] <small>acceso abierto T4</small></span>
+        <span class="pt pt-web">[OFI] <small>postura oficial T4</small></span>
+        <span class="pt pt-doc">[DOC] <small>artículo confesional</small></span>
+        <span class="pt pt-int">[INT] <small>síntesis propia</small></span>
+        <span class="pt pt-ver">[VERIFICAR] <small>pendiente</small></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================ ENJAMBRE -->
+<section class="section section-alt" id="enjambre">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><span class="bar"></span> GED-ORC-00 · la cara del enjambre</span>
+      <h2>El enjambre — 18 agentes</h2>
+      <p>Lean por diseño: <b>una función por agente</b>. Ninguno existe solo para «pasar contexto». Los lentes producen dato comprobable; del sellado en adelante, todo es interpretación trazable. El verificador detiene el pipeline, pero no redacta la corrección.</p>
+    </div>
+
+    <div class="filters reveal" id="phaseFilters" role="group" aria-label="Filtrar agentes por fase">
+      <button class="filter" data-phase="all" aria-pressed="true"><span class="swatch" style="background:var(--gold)"></span> Todos <span class="cnt">17</span></button>
+      <button class="filter" data-phase="infra" aria-pressed="false"><span class="swatch" style="background:#4a5578"></span> Infra <span class="cnt">2</span></button>
+      <button class="filter" data-phase="F1" aria-pressed="false"><span class="swatch" style="background:#2f6f7e"></span> F1 <span class="cnt">1</span></button>
+      <button class="filter" data-phase="F2" aria-pressed="false"><span class="swatch" style="background:#3a7ca5"></span> F2 <span class="cnt">1</span></button>
+      <button class="filter" data-phase="F3" aria-pressed="false"><span class="swatch" style="background:#b1842e"></span> F3 · lentes <span class="cnt">5</span></button>
+      <button class="filter" data-phase="F4" aria-pressed="false"><span class="swatch" style="background:#8a3d63"></span> F4 · sellado <span class="cnt">1</span></button>
+      <button class="filter" data-phase="F5" aria-pressed="false"><span class="swatch" style="background:#6b4e9e"></span> F5 <span class="cnt">2</span></button>
+      <button class="filter" data-phase="F6" aria-pressed="false"><span class="swatch" style="background:#2e7d52"></span> F6 <span class="cnt">2</span></button>
+      <button class="filter" data-phase="F7" aria-pressed="false"><span class="swatch" style="background:#bd853b"></span> F7 <span class="cnt">3</span></button>
+    </div>
+
+    <div class="swarm" id="swarm"></div>
+  </div>
+</section>
+
+<!-- ============================================ PIPELINE -->
+<section class="section" id="metodo">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><span class="bar"></span> PIPELINES.md · las 7 fases</span>
+      <h2>El método — de la entrada al entregable</h2>
+      <p>Cuatro entradas ramifican en cinco salidas, pero todas pasan por el mismo <b>núcleo exegético</b>. Cinco checkpoints humanos gobiernan el flujo; el crítico, <b>HC2</b>, sella el dato comprobable.</p>
+    </div>
+
+    <div class="io-band reveal">
+      <div class="io-col">
+        <h4>Cuatro entradas</h4>
+        <div class="items">
+          <div class="io-item"><span class="badge" style="background:#2f6f7e">A</span><div><div class="it-t">Pasaje / perícopa</div><div class="it-s">ruta directa — GEDEON exegetiza</div></div></div>
+          <div class="io-item"><span class="badge" style="background:#3a7ca5">B</span><div><div class="it-t">Tema / enfoque</div><div class="it-s">GEDEON propone el set de pasajes en HC1</div></div></div>
+          <div class="io-item"><span class="badge" style="background:#6b4e9e">C</span><div><div class="it-t">Transcripción de clase</div><div class="it-s">ruta inversa — verifica y caza errores</div></div></div>
+          <div class="io-item"><span class="badge" style="background:#8a3d63">D</span><div><div class="it-t">Sermón finalizado o en proceso</div><div class="it-s">ruta evaluativa · Contextualización Justa</div></div></div>
+        </div>
+      </div>
+      <div class="io-mid">
+        <div class="io-core">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+          <span>Núcleo<br>sellado</span>
+        </div>
+        <div class="io-note">HC2 · el dato comprobable se sella</div>
+      </div>
+      <div class="io-col">
+        <h4>Cinco salidas</h4>
+        <div class="items">
+          <div class="io-item"><span class="badge" style="background:#2f6f7e"><svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></span><div><div class="it-t">data-to-class</div><div class="it-s">objetivos · progresión · preguntas · hand-out</div></div></div>
+          <div class="io-item"><span class="badge" style="background:#b1842e"><svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg></span><div><div class="it-t">data-to-report</div><div class="it-s">dossier completo · aparato de citas · alternativas</div></div></div>
+          <div class="io-item"><span class="badge" style="background:#6b4e9e"><svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px" aria-hidden="true"><path d="M12 3a4 4 0 0 1 4 4v4a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4z"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg></span><div><div class="it-t">data-to-sermon</div><div class="it-s">idea central · bosquejo · aplicación · llamado</div></div></div>
+          <div class="io-item"><span class="badge" style="background:#2e6b5e"><svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px" aria-hidden="true"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></span><div><div class="it-t">data-to-devocional</div><div class="it-s">estudio formativo (3–5 hojas) · nuevos convertidos</div></div></div>
+          <div class="io-item"><span class="badge" style="background:#8a3d63"><svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><div><div class="it-t">evaluacion-sermon</div><div class="it-s">Paso 1: evaluación por 8 áreas + nota final · Paso 2: sermón corregido</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline reveal" id="timeline"></div>
+  </div>
+</section>
+
+<!-- ============================================ BIBLIOTECA -->
+<section class="section section-alt" id="biblioteca">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><span class="bar"></span> runs/ · estudios producidos</span>
+      <h2>Biblioteca de estudios</h2>
+      <p>Cada estudio vive en un clon aislado del master. Estos son los entregables reales generados por el enjambre — abre cada informe, clase o sermón directamente.</p>
+    </div>
+
+    <div class="filters reveal" id="libFilters" role="group" aria-label="Filtrar estudios por pipeline">
+      <button class="filter" data-pipe="all" aria-pressed="true"><span class="swatch" style="background:var(--gold)"></span> Todos <span class="cnt">7</span></button>
+      <button class="filter" data-pipe="report" aria-pressed="false"><span class="swatch" style="background:#b1842e"></span> Informes <span class="cnt">5</span></button>
+      <button class="filter" data-pipe="class" aria-pressed="false"><span class="swatch" style="background:#2f6f7e"></span> Clases <span class="cnt">1</span></button>
+      <button class="filter" data-pipe="sermon" aria-pressed="false"><span class="swatch" style="background:#6b4e9e"></span> Sermones <span class="cnt">1</span></button>
+    </div>
+
+    <div class="lib" id="lib"></div>
+    <div class="lib-empty" id="libEmpty">No hay estudios en esta categoría.</div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============================================ FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="brand"><span class="dot"></span> <span><b>GEDEON</b> <small>1.0</small></span></div>
+        <p class="blurb">Orquestador de un enjambre de estudio teológico riguroso y trazable. Hereda de ARCHON la columna forense/antifabricación; corrige su supuesto raíz con el modelo de dos capas.</p>
+        <span class="ro"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Master READ-ONLY · se trabaja en runs/</span>
+      </div>
+      <div>
+        <h5>Arquitectura</h5>
+        <ul>
+          <li><a href="SOUL.md"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/></svg> SOUL.md · 11 Reglas</a></li>
+          <li><a href="AGENTS.md"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg> AGENTS.md · el enjambre</a></li>
+          <li><a href="PIPELINES.md"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg> PIPELINES.md · las 7 fases</a></li>
+          <li><a href="PROVENANCE_RULES.md"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h6l3 3v11H6V5z"/><path d="M9 12h6M9 15h4"/></svg> PROVENANCE_RULES.md</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Protocolo</h5>
+        <ul>
+          <li><a href="IDENTITY.md"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg> IDENTITY.md</a></li>
+          <li><a href="ACTIVATION_PROTOCOL.md"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> ACTIVATION_PROTOCOL.md</a></li>
+          <li><a href="SYSTEM_PROMPT.md"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3"/></svg> SYSTEM_PROMPT.md</a></li>
+          <li><a href="runs/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> runs/ · clones de trabajo</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-legend">
+      <p class="fl-note">En el entregable final los tags de procedencia se resuelven a citas legibles; la trazabilidad ya fue verificada por <b>GED-VER-13</b> antes de llegar al operador. <b>Idioma de trabajo: español</b>; las lenguas originales, dato citado.</p>
+      <span class="ro">GEDEON 1.0 · Enjambre de Estudio Teológico</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* progressive enhancement flag */
+document.documentElement.classList.add('js');
+
+/* ---------------- DATA: 18 agentes ---------------- */
+var PHASE_COLORS = {infra:'#4a5578',F1:'#2f6f7e',F2:'#3a7ca5',F3:'#b1842e',F4:'#8a3d63',F5:'#6b4e9e',F6:'#2e7d52',F7:'#bd853b'};
+var TYPE_ICON = {
+  host:'<path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/>',
+  embodiment:'<circle cx="12" cy="8" r="3.2"/><path d="M6 20v-1.5A4.5 4.5 0 0 1 10.5 14h3A4.5 4.5 0 0 1 18 18.5V20"/>',
+  wired:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/>'
+};
+var AGENTS = [
+  {id:'GED-ORC-00',phase:'infra',role:'Orquestador · ruteo · gates',type:'host',desc:'Rutea entradas A/B/C, activa fases en orden, aplica HC1–HC5 y detiene el pipeline cuando el verificador lo ordena.'},
+  {id:'GED-STM-00',phase:'infra',role:'Gestor de estado · snapshots',type:'embodiment',desc:'Custodio del estado compartido: toma snapshots, expone a cada agente solo lo que necesita y ejecuta el sellado tras HC2.'},
+  {id:'GED-ING-01',phase:'F1',role:'Ingesta · router hermenéutico',type:'embodiment',desc:'Delimita la perícopa, clasifica el género y fija el método (género→método). En B propone pasajes; en C extrae afirmaciones.'},
+  {id:'GED-COR-01',phase:'F2',role:'Ingesta del corpus → SSOT',type:'wired',desc:'Convierte el corpus provisto en SSOT de referencia con procedencia y tiering T1/T2/T3.'},
+  {id:'GED-EXE-02',phase:'F3',role:'Lente histórico-cultural-social',type:'embodiment',desc:'Sitúa el texto en su contexto de autor, audiencia y mundo antiguo, citando el dato comprobable.'},
+  {id:'GED-SIN-03',phase:'F3',role:'Lente sintáctico-gramatical',type:'embodiment',desc:'Analiza estructura, sintaxis y morfología con diagrama por niveles y proposición portante, sobre parsing citado.'},
+  {id:'GED-LEX-04',phase:'F3',role:'Lente léxico · anti-falacia',type:'embodiment',desc:'Ancla el sentido en el USO contextual (autor, LXX/uso), nunca en la raíz. Lemas/Strong citados.'},
+  {id:'GED-CAN-05',phase:'F3',role:'Referencias cruzadas · canon',type:'wired',desc:'Mapea referencias cruzadas y encuadra el pasaje en su contexto canónico, sin forzar armonizaciones.'},
+  {id:'GED-COM-06',phase:'F3',role:'Comparador de comentarios',type:'embodiment',desc:'Corre DESPUÉS de los lentes: confronta lecturas en una matriz, marca divergencias y evalúa cuál tiene mejor apoyo.'},
+  {id:'GED-SYN-07',phase:'F4',role:'Sintetizador del núcleo',type:'embodiment',desc:'Sintetiza el «significado» del pasaje — el núcleo exegético que se entrega a HC2 y se sella como dato comprobable.'},
+  {id:'GED-NEU-08',phase:'F5',role:'Neumatológico · reflexión',type:'embodiment',desc:'Aporta reflexión neumatológica, marcada siempre como reflexión teológica y nunca como dato exegético.'},
+  {id:'GED-DOC-09',phase:'F5',role:'Contraste doctrinal · revisor',type:'embodiment',desc:'Reporta alineación o tensión citando el artículo confesional. Alinea, no censura ni fuerza el texto.'},
+  {id:'GED-PAS-10',phase:'F6',role:'Reflexivo-pastoral · aplicación',type:'embodiment',desc:'Deriva aplicación en dos ejes (vertical/horizontal) desde la intención autorial; significado antes que significancia.'},
+  {id:'GED-HOM-11',phase:'F6',role:'Homilético · solo sermón',type:'embodiment',desc:'Construye idea central, bosquejo, ilustraciones (marcadas como tales), aplicación y llamado.'},
+  {id:'GED-ASM-12',phase:'F7',role:'Ensamblador',type:'embodiment',desc:'Empaqueta el entregable según el pipeline: clase, informe o sermón.'},
+  {id:'GED-RED-15',phase:'F7',role:'Reconciliador de redundancias',type:'embodiment',desc:'Redactor-consolidador: fusiona lo corroborante con atribución, corta el eco verbatim y cruza-referencia en vez de repetir, sin tocar el dato sellado ni colapsar la riqueza multi-voz (guard contra M9).'},
+  {id:'GED-VER-13',phase:'F7',role:'Verificador · checklist GATE',type:'wired',desc:'Verifica integridad y corre el checklist de fallos M1–M11 (incl. M10b). Cualquier hallazgo DETIENE el pipeline; no redacta la corrección.'},
+  {id:'GED-COH-14',phase:'F7',role:'Coherencia · voz/registro',type:'embodiment',desc:'Asegura coherencia interna, limpia tags, des-roboticiza el texto y calibra la voz de predicador/docente.'}
+];
+
+var TYPE_LABEL = {host:'Host',embodiment:'Embodiment',wired:'Wired'};
+var swarm = document.getElementById('swarm');
+AGENTS.forEach(function(a){
+  var pc = PHASE_COLORS[a.phase];
+  var el = document.createElement('article');
+  el.className = 'agent reveal';
+  el.setAttribute('data-phase', a.phase);
+  el.style.setProperty('--pc', pc);
+  el.innerHTML =
+    '<div class="a-top"><span class="a-id">'+a.id+'</span>'+
+    '<span class="a-phase">'+(a.phase==='infra'?'Infra':a.phase)+'</span></div>'+
+    '<h4>'+a.role+'</h4><p>'+a.desc+'</p>'+
+    '<span class="a-type"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+TYPE_ICON[a.type]+'</svg>'+TYPE_LABEL[a.type]+'</span>';
+  swarm.appendChild(el);
+});
+
+/* ---------------- DATA: pipeline timeline ---------------- */
+var PHASES = [
+  {n:'F1',color:'#2f6f7e',title:'Ingesta & Delimitación',desc:'Delimitar la perícopa, clasificar el género y fijar el método hermenéutico.',agents:['GED-ING-01'],gate:{id:'HC1',desc:'<b>Alcance y pasaje.</b> Perícopa, género y método. (B: set de pasajes · C: reestructuración + afirmaciones a verificar.)',seal:false}},
+  {n:'F2',color:'#3a7ca5',title:'Ingesta de Corpus',desc:'Comentarios y léxicos provistos → SSOT de referencia, con procedencia y tiering T1/T2/T3.',agents:['GED-COR-01'],gate:null},
+  {n:'F3',color:'#b1842e',title:'Exégesis — lentes en paralelo',desc:'Contexto, sintaxis, léxico y canon corren en paralelo sobre el texto base fijo; el comparador de comentarios corre después.',agents:['GED-EXE-02','GED-SIN-03','GED-LEX-04','GED-CAN-05','GED-COM-06'],gate:null},
+  {n:'F4',color:'#8a3d63',title:'Núcleo & SELLADO',desc:'Síntesis del «significado» → el dato comprobable, listo para el gate crítico.',agents:['GED-SYN-07'],gate:{id:'HC2',desc:'<b>Núcleo exegético — GATE CRÍTICO.</b> Aprobar SELLA el dato comprobable (texto, morfología, léxico, refs, citas). Después solo se discute la interpretación.',seal:true}},
+  {n:'F5',color:'#6b4e9e',title:'Reflexión teológica',desc:'Neumatología (marcada como reflexión) y contraste doctrinal AoG: alineación o tensión, citando el artículo confesional.',agents:['GED-NEU-08','GED-DOC-09'],gate:{id:'HC3',desc:'<b>Estructura.</b> Outline de la salida (clase / informe / sermón).',seal:false}},
+  {n:'F6',color:'#2e7d52',title:'Empaque por pipeline',desc:'Pastoral y aplicación en dos ejes; en sermón, además la pieza homilética. Ramifica en class / report / sermon.',agents:['GED-PAS-10','GED-HOM-11'],gate:null},
+  {n:'F7',color:'#bd853b',title:'Ensamble & Verificación',desc:'El ensamblador empaqueta; el reconciliador consolida la redundancia cross-agente; el verificador corre el checklist M1–M11 (GATE); coherencia y voz cierran.',agents:['GED-ASM-12','GED-RED-15','GED-VER-13','GED-COH-14'],gate:{id:'HC4',desc:'<b>Revisión.</b> Coherencia + contraste doctrinal + checklist de fallos + reporte de tensión. Luego <b>HC5</b>: entrega del documento final.',seal:false}}
+];
+var tl = document.getElementById('timeline');
+PHASES.forEach(function(p, i){
+  var row = document.createElement('div');
+  row.className = 'tl-row reveal';
+  var agentsHtml = p.agents.map(function(a){return '<span>'+a+'</span>';}).join('');
+  var lineHtml = (i < PHASES.length-1 || p.gate) ? '<div class="tl-line"></div>' : '';
+  row.innerHTML =
+    '<div class="tl-rail"><div class="tl-node" style="background:'+p.color+'">'+p.n+'</div>'+lineHtml+'</div>'+
+    '<div class="tl-body"><div class="phase-card" style="--pc:'+p.color+'">'+
+      '<div class="pc-h"><h3>'+p.title+'</h3><span class="pc-tag">'+p.n+'</span></div>'+
+      '<p>'+p.desc+'</p><div class="agents-line">'+agentsHtml+'</div></div></div>';
+  tl.appendChild(row);
+  if(p.gate){
+    var g = document.createElement('div');
+    g.className = 'gate reveal' + (p.gate.seal ? ' seal' : '');
+    g.innerHTML = '<span class="g-badge">'+p.gate.id+'</span><span class="g-desc">'+p.gate.desc+'</span>'+
+      (p.gate.seal ? '<span class="g-ic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>' : '');
+    tl.appendChild(g);
+  }
+});
+
+/* ---------------- DATA: 7 estudios (biblioteca) ---------------- */
+var PIPE_META = {
+  'data-to-report':{cls:'report',label:'Informe',icon:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>'},
+  'data-to-class':{cls:'class',label:'Clase',icon:'<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/>'},
+  'data-to-sermon':{cls:'sermon',label:'Sermón',icon:'<path d="M12 3a4 4 0 0 1 4 4v3a4 4 0 0 1-8 0V7a4 4 0 0 1 4-4z"/><path d="M6 10a6 6 0 0 0 12 0M12 16v5"/>'},
+  'data-to-devocional':{cls:'devocional',label:'Devocional',icon:'<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>'},
+  'evaluacion-sermon':{cls:'evaluacion',label:'Evaluación de Sermón',icon:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'}
+};
+var STUDIES = [
+  {slug:'galatas-5-18',title:'Guiados por el Espíritu, libres de la ley',passage:'Gálatas 5:18',pipeline:'data-to-report',version:'v1.4',status:'completo',
+   verse:'«pero cuando el Espíritu los guía, ya no están obligados a cumplir la ley de Moisés.»',
+   sum:'Estudio exegético de Gálatas 5:18: quienes son guiados por el Espíritu ya no están bajo la ley. La v1.4 profundiza el contexto histórico-cultural, el léxico (Strong/Vine y griego con parsing de Millos), la sintaxis nivelada y una comparación de tradiciones en dos ejes.',
+   file:'runs/galatas-5-18/INFORME_Galatas-5-18_v1.4.html',pdf:'runs/galatas-5-18/INFORME_Galatas-5-18_v1.4.pdf'},
+  {slug:'mateo-19-1-12',title:'«Lo que Dios juntó, no lo separe el hombre»',passage:'Mateo 19:1-12',pipeline:'data-to-report',version:'',status:'completo',
+   verse:'«Así que no son ya más dos, sino una sola carne; por tanto, lo que Dios juntó, no lo separe el hombre.»',
+   sum:'Informe sobre la enseñanza de Jesús acerca del divorcio, reconstruyendo lo que entendía la audiencia judía del siglo I (repudio, carta de divorcio, debate Hillel vs. Shammai). Analiza el léxico griego, los paralelos sinópticos y contrasta comentaristas contra el marco doctrinal de las AoG de Chile.',
+   file:'runs/mateo-19-1-12/INFORME_Mateo-19-1-12.html',pdf:'runs/mateo-19-1-12/INFORME_Mateo-19-1-12.pdf'},
+  {slug:'jacob-diezmos',title:'¿A quién le entregó Jacob los diezmos?',passage:'Génesis 28:20-22',pipeline:'data-to-report',version:'',status:'completo',
+   verse:'«…y de todo lo que me dieres, el diezmo apartaré para ti.»',
+   sum:'Estudio temático del voto de Jacob en Betel: análisis sintáctico y léxico concluye que el destinatario es Jehová. Distingue que es un voto voluntario y promisorio, no un pago consumado, y advierte contra proyectar el diezmo mosaico obligatorio sobre este voto patriarcal pre-sinaítico.',
+   file:'runs/jacob-diezmos/INFORME_jacob-diezmos.html',pdf:'runs/jacob-diezmos/INFORME_jacob-diezmos.pdf'},
+  {slug:'filipenses-2-6-7',title:'El que no se aferró: el himno cristológico',passage:'Filipenses 2:6-7',pipeline:'data-to-report',version:'',status:'completo',
+   verse:'«el cual, siendo en forma de Dios, no estimó el ser igual a Dios como cosa a que aferrarse, sino que se despojó a sí mismo…»',
+   sum:'Informe sobre Filipenses 2:6-7 dentro del himno cristológico (2:5-11), centrado en las dos cruces léxicas: ἁρπαγμός (¿res rapta o res rapienda?) y ἐκένωσεν (la kénosis). Separa el dato comprobable de la interpretación y muestra el himno como paradigma ético de humildad, no tratado dogmático.',
+   file:'runs/filipenses-2-6-7/INFORME_Filipenses-2-6-7.html',pdf:'runs/filipenses-2-6-7/INFORME_Filipenses-2-6-7.pdf'},
+  {slug:'matrimonio-judio',title:'El matrimonio judío',passage:'Génesis 2:24 · anclas Gn 2 y Mt 1',pipeline:'data-to-report',version:'',status:'completo',
+   verse:'«Por tanto, dejará el hombre a su padre y a su madre, y se unirá a su mujer, y serán una sola carne.»',
+   sum:'Estudio temático del matrimonio como institución jurídico-cultural vivida en el judaísmo, desde su fundamento veterotestamentario hasta el siglo I. Método gramático-histórico con eje socio-cultural (esponsales en dos etapas, honor-vergüenza, levirato, divorcio), sobre 18 loci y un corpus de 176 obras.',
+   file:'runs/matrimonio-judio/INFORME_Matrimonio-judio.html',pdf:'runs/matrimonio-judio/INFORME_Matrimonio-judio.pdf'},
+  {slug:'sanidad-interior-2do-nivel',title:'Sanidad interior — 2º Nivel',passage:'Lucas 17:1 · Hebreos 12:15',pipeline:'data-to-class',version:'',status:'html-disponible',
+   verse:'«Imposible es que no vengan tropiezos; mas ¡ay de aquel por quien vienen!»',
+   sum:'Clase sintetizada que recorre tres «puertas del corazón herido» —la ofensa, las heridas de la infancia y la ira—, mostrando un mismo origen y un mismo remedio en la obra de Cristo. Desarrolla el skándalon griego y propone un triple camino: perdón, verdad e identidad en Cristo.',
+   file:'runs/sanidad-interior-2do-nivel/sections/D2-clase-sintetizada.html',pdf:''},
+  {slug:'juan-21-15-17',title:'Junto a las brasas, otra vez',passage:'Juan 21:15-17',pipeline:'data-to-sermon',version:'',status:'solo-markdown',
+   verse:'«Simón, hijo de Jonás, ¿me amas más que éstos?… Apacienta mis corderos.»',
+   sum:'Sermón sobre la restauración de Simón Pedro por Jesús resucitado junto a las brasas, respondiendo con una triple confesión de amor a su triple negación. Desarrolla que el amor a Cristo es la raíz del servicio, y que el encargo pastoral brota de ese amor.',
+   file:'runs/juan-21-15-17/SERMON_FINAL_Juan-21-15-17.md',pdf:''}
+];
+var STATUS_META = {
+  'completo':{cls:'',label:'Completo'},
+  'html-disponible':{cls:'disp',label:'Disponible'},
+  'solo-markdown':{cls:'md',label:'Markdown'}
+};
+var lib = document.getElementById('lib');
+STUDIES.forEach(function(s){
+  var pm = PIPE_META[s.pipeline], sm = STATUS_META[s.status];
+  var isMd = /\.md$/i.test(s.file);
+  var openLabel = isMd ? 'Leer el '+pm.label.toLowerCase()+' (.md)' : (pm.cls==='report'?'Leer el informe':(pm.cls==='class'?'Abrir la clase':(pm.cls==='devocional'?'Leer el devocional':'Leer el sermón')));
+  var openIcon = isMd
+    ? '<path d="M6 3h9l4 4v14H6z"/><path d="M9 13h6M9 16h4"/>'
+    : '<path d="M7 17L17 7M9 7h8v8"/>';
+  var vbadge = s.version ? '<span class="vbadge">'+s.version+'</span>' : '';
+  var pdf = s.pdf ? '<a class="s-pdf" href="'+s.pdf+'" aria-label="Descargar PDF de '+s.title.replace(/"/g,'')+'"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 13h6M9 16h4"/></svg> PDF</a>' : '';
+  var card = document.createElement('article');
+  card.className = 'study reveal';
+  card.setAttribute('data-pipe', pm.cls);
+  card.innerHTML =
+    '<div class="s-head">'+
+      '<div class="s-badges"><span class="pbadge '+pm.cls+'"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+pm.icon+'</svg>'+pm.label+'</span>'+vbadge+'</div>'+
+      '<h3 class="s-title">'+s.title+'</h3>'+
+      '<div class="s-ref">'+s.passage+'</div>'+
+    '</div>'+
+    '<div class="s-body">'+
+      '<p class="s-verse">'+s.verse+'</p>'+
+      '<p class="s-sum">'+s.sum+'</p>'+
+    '</div>'+
+    '<div class="s-foot">'+
+      '<span class="status '+sm.cls+'"><span class="d"></span>'+sm.label+'</span>'+
+      '<span class="s-actions">'+pdf+
+        '<a class="s-open" href="'+s.file+'">'+openLabel+' <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+openIcon+'</svg></a>'+
+      '</span>'+
+    '</div>';
+  lib.appendChild(card);
+});
+
+/* ---------------- FILTERS ---------------- */
+function wireFilters(groupId, attr, targetSel, emptyId){
+  var group = document.getElementById(groupId);
+  if(!group) return;
+  var empty = emptyId ? document.getElementById(emptyId) : null;
+  group.addEventListener('click', function(e){
+    var btn = e.target.closest('.filter'); if(!btn) return;
+    var val = btn.getAttribute(attr==='data-phase'?'data-phase':'data-pipe');
+    group.querySelectorAll('.filter').forEach(function(b){b.setAttribute('aria-pressed', b===btn?'true':'false');});
+    var items = document.querySelectorAll(targetSel), shown=0;
+    items.forEach(function(it){
+      var v = it.getAttribute(attr);
+      var show = (val==='all' || v===val);
+      it.classList.toggle('is-hidden', !show);
+      if(show) shown++;
+    });
+    if(empty) empty.style.display = shown? 'none':'block';
+  });
+}
+wireFilters('phaseFilters','data-phase','.agent', null);
+wireFilters('libFilters','data-pipe','.study','libEmpty');
+
+/* ---------------- THEME ---------------- */
+(function(){
+  var btn = document.getElementById('themeBtn');
+  var sun = btn.querySelector('.sun'), moon = btn.querySelector('.moon');
+  var stored = null;
+  try{ stored = localStorage.getItem('gedeon-theme'); }catch(e){}
+  var initial = stored || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark':'light');
+  apply(initial);
+  btn.addEventListener('click', function(){
+    var next = document.documentElement.getAttribute('data-theme')==='dark' ? 'light':'dark';
+    apply(next);
+    try{ localStorage.setItem('gedeon-theme', next); }catch(e){}
+  });
+  function apply(t){
+    document.documentElement.setAttribute('data-theme', t);
+    sun.style.display = t==='dark' ? 'none':'block';
+    moon.style.display = t==='dark' ? 'block':'none';
+  }
+})();
+
+/* ---------------- NAV: scroll state + mobile toggle + scrollspy ---------------- */
+(function(){
+  var nav = document.getElementById('nav');
+  var toggle = document.getElementById('navToggle');
+  var links = document.getElementById('navLinks');
+  window.addEventListener('scroll', function(){
+    nav.classList.toggle('scrolled', window.scrollY > 8);
+  }, {passive:true});
+  toggle.addEventListener('click', function(){
+    var open = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open?'true':'false');
+  });
+  links.addEventListener('click', function(e){ if(e.target.closest('a')){ links.classList.remove('open'); toggle.setAttribute('aria-expanded','false'); }});
+
+  var sections = ['modelo','enjambre','metodo','biblioteca'].map(function(id){return document.getElementById(id);}).filter(Boolean);
+  var navA = Array.prototype.slice.call(links.querySelectorAll('a'));
+  if('IntersectionObserver' in window){
+    var spy = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          var id = en.target.id;
+          navA.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href')==='#'+id); });
+        }
+      });
+    }, {rootMargin:'-45% 0px -50% 0px'});
+    sections.forEach(function(s){ spy.observe(s); });
+  }
+})();
+
+/* ---------------- REVEAL on scroll (fail-safe: never leaves content hidden) ---------------- */
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var els = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  if(reduce || !('IntersectionObserver' in window)){
+    els.forEach(function(el){ el.classList.add('is-in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add('is-in'); io.unobserve(en.target); }
+    });
+  }, {rootMargin:'0px 0px -8% 0px', threshold:.08});
+  els.forEach(function(el){ io.observe(el); });
+
+  /* Fail-safe A — reveal whatever is already within view now (covers renderers that
+     don't auto-dispatch IntersectionObserver for in-viewport elements on load). */
+  function revealInView(){
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    for(var i=els.length-1; i>=0; i--){
+      var el = els[i];
+      if(el.classList.contains('is-in')){ continue; }
+      var r = el.getBoundingClientRect();
+      if(r.top < vh*0.92 && r.bottom > 0){ el.classList.add('is-in'); io.unobserve(el); }
+    }
+  }
+  requestAnimationFrame(revealInView);
+  window.addEventListener('load', revealInView);
+  window.addEventListener('scroll', revealInView, {passive:true});
+  window.addEventListener('resize', revealInView, {passive:true});
+
+  /* Fail-safe B — guarantee nothing stays invisible if observers never fire. */
+  setTimeout(function(){ els.forEach(function(el){ el.classList.add('is-in'); }); }, 1600);
+})();
+
+/* ---------------- STAT count-up ---------------- */
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var nums = document.querySelectorAll('.stat .n[data-count]');
+  if(reduce || !('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting) return;
+      var el = en.target, target = +el.getAttribute('data-count'), t0=null;
+      function step(ts){ if(!t0) t0=ts; var p=Math.min((ts-t0)/900,1);
+        el.textContent = Math.round(target*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(step); }
+      requestAnimationFrame(step); io.unobserve(el);
+    });
+  }, {threshold:.6});
+  nums.forEach(function(n){ io.observe(n); });
+})();
+</script>
+</body>
+</html>

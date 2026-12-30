@@ -1,0 +1,17 @@
+{
+  "manifest_version": "1.2",
+  "_descripcion": "Plantilla vacía del inventario de biblioteca local de GEDEON. Genera tu propio config/corpus_manifest.json con corpus_legibilidad.py y corpus_build_manifest.py.",
+  "_tiers": {
+    "T1": "primario/factico — texto biblico, lexicos, gramaticas, diccionarios",
+    "T2": "secundario/interpretativo — comentarios y trasfondo cultural",
+    "T3": "homiletico/devocional/aplicado — consejeria, liderazgo, vida cristiana, predicacion, material infantil. NUNCA fija significado."
+  },
+  "_legibilidad": {
+    "texto": "legible (texto extraible)",
+    "escaneado": "solo imagen — NECESITA OCR (no citable textualmente hasta procesar)",
+    "mixto": "parcial — revisar",
+    "error": "no abrible"
+  },
+  "total": 0,
+  "corpus": []
+}
